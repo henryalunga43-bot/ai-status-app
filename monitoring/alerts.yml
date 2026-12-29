@@ -1,0 +1,10 @@
+groups:
+  - name: ai-status-app
+    rules:
+      - alert: AppDown
+        expr: up{job="ai-status-app"} == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "AI Status App is not answering"
