@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-status-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-status-app
+  template:
+    metadata:
+      labels:
+        app: ai-status-app
+    spec:
+      containers:
+        - name: app
+          image: ai-status-app:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-status-app
+spec:
+  selector:
+    app: ai-status-app
+  ports:
+    - port: 80
+      targetPort: 8000
